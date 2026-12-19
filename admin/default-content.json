@@ -1,0 +1,281 @@
+{
+  "hero": {
+    "greeting": "hi there",
+    "paragraphs": [
+      "Shushant here, nice to meet you 👋",
+      "By day I work in project and program management. By night I tinker with code as a hobby, building small tools and side projects that solve little problems.",
+      "My favourite rabbit hole right now is turning Nepal's old administrative data (VDCs, municipalities, Bikram Sambat dates) into something people can actually use.",
+      "This site is my notebook of side projects. Poke around."
+    ],
+    "portrait": "/shushant-portrait.webp",
+    "caption": "shushant, kathmandu"
+  },
+  "projects": [
+    {
+      "category": "Data",
+      "title": "Nepal Address Converter",
+      "desc": "Converts historical VDC/municipality addresses to Nepal's new federal structure. 81K+ records.",
+      "tags": "Python · PostgreSQL · GeoDjango",
+      "link": "https://github.com/en-shushant/nepal-address-data",
+      "story": ""
+    }
+  ],
+  "tools": [
+    {
+      "name": "PDF Suite",
+      "desc": "Merge, split, rotate, compress and convert PDFs. Runs in your browser, nothing is uploaded.",
+      "kind": "pdf",
+      "embed": ""
+    },
+    {
+      "name": "Date Converter",
+      "desc": "Convert between Bikram Sambat and Gregorian dates.",
+      "kind": "date",
+      "embed": ""
+    },
+    {
+      "name": "Nepali Calendar",
+      "desc": "Month calendar in B.S. with holidays, tithi and upcoming days.",
+      "kind": "calendar",
+      "embed": ""
+    },
+    {
+      "name": "Age Calculator",
+      "desc": "Exact age from a B.S. or A.D. birth date.",
+      "kind": "age",
+      "embed": ""
+    },
+    {
+      "name": "Number Converter",
+      "desc": "English digits to Nepali digits and back.",
+      "kind": "numconv",
+      "embed": ""
+    },
+    {
+      "name": "Nepali Typing",
+      "desc": "Type in English letters, get Nepali Unicode.",
+      "kind": "unicode",
+      "embed": ""
+    },
+    {
+      "name": "Preeti to Unicode",
+      "desc": "Convert old Preeti font text to Unicode Nepali.",
+      "kind": "preeti",
+      "embed": ""
+    },
+    {
+      "name": "Unicode Keyboard",
+      "desc": "Click-to-type Nepali keyboard.",
+      "kind": "keyboard",
+      "embed": ""
+    },
+    {
+      "name": "Address Converter",
+      "desc": "Convert old VDC addresses to the new federal structure.",
+      "kind": "address",
+      "embed": ""
+    },
+    {
+      "name": "Postal Codes",
+      "desc": "Look up Nepal's new postal codes by municipality, district or ward. All 753 local levels.",
+      "kind": "postal",
+      "embed": ""
+    },
+    {
+      "name": "Fancy Text",
+      "desc": "Turn text into bold, script, circled and other styles.",
+      "kind": "fancy",
+      "embed": ""
+    },
+    {
+      "name": "Text to Speech",
+      "desc": "Have English or Nepali text read aloud.",
+      "kind": "tts",
+      "embed": ""
+    },
+    {
+      "name": "Speech to Text",
+      "desc": "Speak and get the words as text.",
+      "kind": "stt",
+      "embed": ""
+    },
+    {
+      "name": "Word Counter",
+      "desc": "Words, characters, sentences and reading time.",
+      "kind": "words",
+      "embed": ""
+    },
+    {
+      "name": "IPO Calendar",
+      "desc": "Open and upcoming IPOs, FPOs, auctions, bonds and dividends.",
+      "kind": "ipo",
+      "embed": ""
+    },
+    {
+      "name": "Currency Converter",
+      "desc": "Convert using Nepal Rastra Bank rates.",
+      "kind": "forex",
+      "embed": ""
+    },
+    {
+      "name": "EMI Calculator",
+      "desc": "Monthly payment on a loan.",
+      "kind": "emi",
+      "embed": ""
+    },
+    {
+      "name": "Loan Comparison",
+      "desc": "Compare three loans side by side.",
+      "kind": "loans",
+      "embed": ""
+    },
+    {
+      "name": "SIP Calculator",
+      "desc": "What a monthly investment could grow to.",
+      "kind": "sip",
+      "embed": ""
+    },
+    {
+      "name": "VAT Calculator",
+      "desc": "Add VAT to a price or take it out.",
+      "kind": "vat",
+      "embed": ""
+    },
+    {
+      "name": "Income Tax Calculator",
+      "desc": "Yearly income tax from the slabs.",
+      "kind": "tax",
+      "embed": ""
+    },
+    {
+      "name": "Dividend Calculator",
+      "desc": "Cash and bonus dividend after tax.",
+      "kind": "dividend",
+      "embed": ""
+    },
+    {
+      "name": "Weighted Average",
+      "desc": "Average cost across several share purchases.",
+      "kind": "wavg",
+      "embed": ""
+    },
+    {
+      "name": "NEPSE Trade Cost",
+      "desc": "Commission, fees and capital gains tax on a trade.",
+      "kind": "nepse",
+      "embed": ""
+    },
+    {
+      "name": "GPA Calculator",
+      "desc": "GPA from grades and credits, with a target planner.",
+      "kind": "gpa",
+      "embed": ""
+    },
+    {
+      "name": "Dashain & Tihar Planner",
+      "desc": "Checklist, budget and expenses for the festival.",
+      "kind": "planner",
+      "embed": ""
+    },
+    {
+      "name": "Land Converter",
+      "desc": "Ropani, aana, bigha, kattha and more.",
+      "kind": "land",
+      "embed": ""
+    },
+    {
+      "name": "SWIFT Codes",
+      "desc": "SWIFT codes of Nepali banks.",
+      "kind": "swift",
+      "embed": ""
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages",
+      "desc": "Python, JavaScript, TypeScript, SQL, Bash"
+    },
+    {
+      "name": "Backend",
+      "desc": "Django, FastAPI, Node.js, PostgreSQL, Redis"
+    },
+    {
+      "name": "Frontend",
+      "desc": "React, Next.js, Vue.js, TailwindCSS, GSAP"
+    }
+  ],
+  "contact": {
+    "email": "hi@shushant.app"
+  },
+  "portfolioLinks": [
+    {
+      "label": "Address data",
+      "url": "https://github.com/en-shushant/nepal-address-data"
+    }
+  ],
+  "socialLinks": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/en-shushant"
+    },
+    {
+      "label": "WhatsApp",
+      "url": "https://wa.me/sshushant"
+    }
+  ],
+  "footerNote": "A hobby site built with Next.js.",
+  "posts": [
+    {
+      "date": "2026-10-10",
+      "text": "Microblog is live. Short notes from the hobby bench will land here."
+    }
+  ],
+  "rates": {
+    "updated": "2026-10-16",
+    "vatPercent": 13,
+    "taxSingle": [
+      {
+        "upTo": 1000000,
+        "rate": 1
+      },
+      {
+        "upTo": 1500000,
+        "rate": 10
+      },
+      {
+        "upTo": 2500000,
+        "rate": 20
+      },
+      {
+        "upTo": 4000000,
+        "rate": 27
+      },
+      {
+        "upTo": null,
+        "rate": 29
+      }
+    ],
+    "taxCouple": [
+      {
+        "upTo": 1000000,
+        "rate": 1
+      },
+      {
+        "upTo": 1500000,
+        "rate": 10
+      },
+      {
+        "upTo": 2500000,
+        "rate": 20
+      },
+      {
+        "upTo": 4000000,
+        "rate": 27
+      },
+      {
+        "upTo": null,
+        "rate": 29
+      }
+    ]
+  }
+}

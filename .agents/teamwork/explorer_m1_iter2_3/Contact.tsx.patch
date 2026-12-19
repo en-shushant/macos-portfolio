@@ -1,0 +1,282 @@
+--- vcc_rebuild/src/pages/Contact.tsx	2026-10-15 18:55:08
++++ .agents/teamwork/explorer_m1_iter2_3/proposed_Contact.tsx	2026-10-15 19:12:48
+@@ -1,8 +1,12 @@
+-import { useState, type FormEvent } from 'react'
++import { useState, useEffect, useRef, type FormEvent } from 'react'
++import { useLocation } from 'react-router-dom'
+ import { siteInfo } from '../data/vccContent'
+-import { Mail, Phone, MapPin, Send, CheckCircle2, ShieldCheck, Clock } from 'lucide-react'
++import { Mail, Phone, MapPin, Send, CheckCircle2, ShieldCheck, Clock, AlertCircle } from 'lucide-react'
+ 
+ export default function Contact() {
++  const location = useLocation()
++  const searchParams = new URLSearchParams(location.search)
++
+   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+   const [formData, setFormData] = useState({
+@@ -10,38 +14,118 @@
+     email: '',
+     phone: '',
+     organization: '',
+-    service: 'management-consulting',
++    service: searchParams.get('service') || 'management-consulting',
++    subject: searchParams.get('subject') || '',
+     message: '',
+   })
+ 
++  // Timer reference and mounted guard for clean unmount lifecycle management
++  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
++  const isMountedRef = useRef(true)
++
++  useEffect(() => {
++    isMountedRef.current = true
++    return () => {
++      isMountedRef.current = false
++      if (timerRef.current) {
++        clearTimeout(timerRef.current)
++        timerRef.current = null
++      }
++    }
++  }, [])
++
++  // Sync incoming search query parameters (e.g. from /careers or /training)
++  useEffect(() => {
++    const params = new URLSearchParams(location.search)
++    const subj = params.get('subject')
++    const serv = params.get('service')
++    if (subj || serv) {
++      setFormData((prev) => ({
++        ...prev,
++        ...(subj ? { subject: subj } : {}),
++        ...(serv ? { service: serv } : {}),
++      }))
++    }
++  }, [location.search])
++
+   const validateEmail = (email: string) => {
+-    // RFC 5322 simplified pattern
+-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+-    return re.test(email)
++    // RFC 5322 compliant web email regex requiring valid TLD and prohibiting consecutive dots
++    const re = /^[a-zA-Z0-9.!#$%&'*+=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
++    return re.test(email.trim())
+   }
+ 
++  const generateMailtoFallback = () => {
++    const recipient = siteInfo.email || 'info@visioncore.com.np'
++    const resolvedSubject =
++      formData.subject.trim() ||
++      `Enquiry from ${formData.fullName.trim() || 'Website Visitor'}`
++    const body = [
++      `Name: ${formData.fullName.trim()}`,
++      `Email: ${formData.email.trim()}`,
++      formData.phone.trim() ? `Phone: ${formData.phone.trim()}` : '',
++      formData.organization.trim() ? `Organization: ${formData.organization.trim()}` : '',
++      formData.service ? `Service: ${formData.service}` : '',
++      '',
++      'Message:',
++      formData.message.trim(),
++    ]
++      .filter((line) => line !== '')
++      .join('\n')
++
++    return `mailto:${recipient}?subject=${encodeURIComponent(resolvedSubject)}&body=${encodeURIComponent(body)}`
++  }
++
+   const handleSubmit = (e: FormEvent) => {
+     e.preventDefault()
+     setErrorMessage(null)
+ 
++    // 1. Full name validation: required and >= 2 characters
+     if (!formData.fullName.trim()) {
+       setErrorMessage('Full name is required.')
+       return
+     }
+ 
++    if (formData.fullName.trim().length < 2) {
++      setErrorMessage('Full name must be at least 2 characters.')
++      return
++    }
++
++    // 2. RFC 5322 Email validation
+     if (!formData.email.trim() || !validateEmail(formData.email)) {
+       setErrorMessage('Please provide a valid email address.')
+       return
+     }
+ 
+-    if (!formData.message.trim() || formData.message.trim().length < 10) {
++    // 3. Message validation: required and >= 10 characters
++    if (!formData.message.trim()) {
++      setErrorMessage('Message is required.')
++      return
++    }
++
++    if (formData.message.trim().length < 10) {
+       setErrorMessage('Please enter a message of at least 10 characters.')
+       return
+     }
+ 
++    // 4. Offline detection fallback trigger
++    if (typeof navigator !== 'undefined' && !navigator.onLine) {
++      setStatus('error')
++      setErrorMessage(
++        'Your browser appears to be offline. Please use the direct mailto: link below to dispatch your inquiry.'
++      )
++      return
++    }
++
+     setStatus('submitting')
+-    setTimeout(() => {
+-      setStatus('success')
++    if (timerRef.current) {
++      clearTimeout(timerRef.current)
++    }
++
++    timerRef.current = setTimeout(() => {
++      if (isMountedRef.current) {
++        setStatus('success')
++      }
++      timerRef.current = null
+     }, 500)
+   }
+ 
+@@ -69,20 +153,20 @@
+           <div className="space-y-6">
+             <div className="contact-info-card bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+               <h3 className="text-xl font-bold text-white">Registered Office</h3>
+-              
++
+               <div className="space-y-4 text-sm text-slate-300">
+                 <div className="flex items-start gap-3">
+                   <MapPin className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                   <span className="leading-relaxed">{siteInfo.address}</span>
+                 </div>
+-                
++
+                 <div className="flex items-center gap-3">
+                   <Mail className="w-5 h-5 text-cyan-400 shrink-0" />
+                   <a href={`mailto:${siteInfo.email}`} className="hover:text-cyan-400 transition-colors">
+                     {siteInfo.email}
+                   </a>
+                 </div>
+-                
++
+                 <div className="flex items-center gap-3">
+                   <Phone className="w-5 h-5 text-cyan-400 shrink-0" />
+                   <a href={`tel:${siteInfo.phone}`} className="hover:text-cyan-400 transition-colors">
+@@ -133,6 +217,7 @@
+                         phone: '',
+                         organization: '',
+                         service: 'management-consulting',
++                        subject: '',
+                         message: '',
+                       })
+                     }}
+@@ -144,8 +229,25 @@
+               ) : (
+                 <form id="contact-enquiry-form" onSubmit={handleSubmit} className="space-y-6" noValidate>
+                   {errorMessage && (
+-                    <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+-                      {errorMessage}
++                    <div
++                      id="form-error-banner"
++                      className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm space-y-2"
++                    >
++                      <div className="flex items-start gap-2">
++                        <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
++                        <div>
++                          <p className="font-semibold">{errorMessage}</p>
++                          <p className="text-xs text-slate-300 mt-1">
++                            If you encounter submission issues, dispatch directly via email:{' '}
++                            <a
++                              href={generateMailtoFallback()}
++                              className="text-cyan-400 hover:text-cyan-300 underline font-medium"
++                            >
++                              Open mail client (mailto: fallback)
++                            </a>
++                          </p>
++                        </div>
++                      </div>
+                     </div>
+                   )}
+ 
+@@ -200,6 +302,23 @@
+                     </div>
+ 
+                     <div>
++                      <label htmlFor="organization" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
++                        Organization (Optional)
++                      </label>
++                      <input
++                        type="text"
++                        id="organization"
++                        name="organization"
++                        value={formData.organization}
++                        onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
++                        placeholder="e.g. Enterprise / NGO / Agency"
++                        className="form-input w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
++                      />
++                    </div>
++                  </div>
++
++                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
++                    <div>
+                       <label htmlFor="service" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                         Service of Interest
+                       </label>
+@@ -219,6 +338,21 @@
+                         <option value="vocational-skills">Vocational & Skills Development</option>
+                       </select>
+                     </div>
++
++                    <div>
++                      <label htmlFor="subject" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
++                        Subject / Inquiry Topic (Optional)
++                      </label>
++                      <input
++                        type="text"
++                        id="subject"
++                        name="subject"
++                        value={formData.subject}
++                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
++                        placeholder="e.g. Consulting Collaboration or AI Training"
++                        className="form-input w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
++                      />
++                    </div>
+                   </div>
+ 
+                   <div>
+@@ -232,7 +366,7 @@
+                       rows={5}
+                       value={formData.message}
+                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+-                      placeholder="Tell us about your organization or project goals..."
++                      placeholder="Tell us about your organization or project goals (minimum 10 characters)..."
+                       className="form-textarea w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
+                     />
+                   </div>
+@@ -249,6 +383,23 @@
+                     </span>
+                     <span className="home-btn-shine" aria-hidden="true" />
+                   </button>
++
++                  {/* Mailto direct fallback mechanism */}
++                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 border-t border-slate-800/80 mt-4">
++                    <span className="flex items-center gap-1.5 text-slate-400">
++                      <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
++                      <span>Direct corporate transmission</span>
++                    </span>
++                    <a
++                      id="mailto-fallback-link"
++                      href={generateMailtoFallback()}
++                      className="inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 underline underline-offset-4 font-medium transition-colors"
++                      title="Open inquiry in default email client"
++                    >
++                      <Mail className="w-3.5 h-3.5" />
++                      <span>Direct email fallback (mailto:)</span>
++                    </a>
++                  </div>
+                 </form>
+               )}
+             </div>

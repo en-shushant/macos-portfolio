@@ -1,0 +1,80 @@
+diff --git a/vcc_rebuild/src/pages/Contact.tsx b/vcc_rebuild/src/pages/Contact.tsx
+--- a/vcc_rebuild/src/pages/Contact.tsx
++++ b/vcc_rebuild/src/pages/Contact.tsx
+@@ -1,4 +1,4 @@
+-import { useState, type FormEvent } from 'react'
++import { useState, useEffect, useRef, type FormEvent } from 'react'
+ import { siteInfo } from '../data/vccContent'
+ import { Mail, Phone, MapPin, Send, CheckCircle2, ShieldCheck, Clock } from 'lucide-react'
+ 
+@@ -8,16 +8,33 @@ export default function Contact() {
+   const [formData, setFormData] = useState({
+     fullName: '',
+     email: '',
+     phone: '',
+     organization: '',
+     service: 'management-consulting',
+     message: '',
+   })
++  const submitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
++
++  useEffect(() => {
++    return () => {
++      if (submitTimeoutRef.current) {
++        clearTimeout(submitTimeoutRef.current)
++      }
++    }
++  }, [])
++
++  const generateMailtoFallback = () => {
++    const subject = encodeURIComponent(`Consultation Enquiry: ${formData.service}`)
++    const body = encodeURIComponent(
++      `Full Name: ${formData.fullName}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nOrganization: ${formData.organization}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
++    )
++    return `mailto:${siteInfo.email}?subject=${subject}&body=${body}`
++  }
+ 
+   const validateEmail = (email: string) => {
+-    // RFC 5322 simplified pattern
+-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
++    // RFC 5322 pattern
++    const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
+     return re.test(email)
+   }
+ 
+   const handleSubmit = (e: FormEvent) => {
+@@ -24,8 +41,8 @@ export default function Contact() {
+     e.preventDefault()
+     setErrorMessage(null)
+ 
+-    if (!formData.fullName.trim()) {
+-      setErrorMessage('Full name is required.')
++    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
++      setErrorMessage('Full name must be at least 2 characters.')
+       return
+     }
+ 
+@@ -40,7 +57,7 @@ export default function Contact() {
+     }
+ 
+     setStatus('submitting')
+-    setTimeout(() => {
++    submitTimeoutRef.current = setTimeout(() => {
+       setStatus('success')
+     }, 500)
+   }
+@@ -250,6 +267,16 @@ export default function Contact() {
+                     <span className="home-btn-shine" aria-hidden="true" />
+                   </button>
++
++                  <div className="text-center pt-2">
++                    <a
++                      href={generateMailtoFallback()}
++                      className="text-xs text-slate-400 hover:text-cyan-400 underline transition-colors"
++                    >
++                      Alternative: Send direct email via mailto
++                    </a>
++                  </div>
+                 </form>
+               )}
+             </div>
